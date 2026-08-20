@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="stylesheet" href="main.css">
+    <script src="script.js"></script>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Copilot | AI-Powered Interview Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 50%, #D946EF 100%);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, #6366F1, #D946EF);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .interview-bubble {
+            position: relative;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            max-width: 80%;
+        }
+        
+        .user-bubble {
+            background-color: #E0E7FF;
+            margin-left: auto;
+            border-bottom-right-radius: 0;
+        }
+        
+        .ai-bubble {
+            background-color: white;
+            margin-right: auto;
+            border-bottom-left-radius: 0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        
+        #waveform {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 60px;
+            gap: 4px;
+        }
+        
+        .wave-bar {
+            width: 6px;
+            height: 20px;
+            background-color: #4F46E5;
+            border-radius: 3px;
+            animation: wave 1.2s ease-in-out infinite;
+        }
+        
+        @keyframes wave {
+            0%,
+            100% {
+                height: 20px;
+            }
+            50% {
+                height: 40px;
+            }
+        }
+        
+        .wave-bar:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+        
+        .wave-bar:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .wave-bar:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+        
+        .wave-bar:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+        
+        .wave-bar:nth-child(5) {
+            animation-delay: 0.5s;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center">
+                    <span class="text-xl font-bold gradient-text">Smart Copilot Interview</span>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button type="button" class="text-gray-700 inline-flex items-center justify-center p-2 rounded-md focus:outline-none" aria-controls="mobile-menu" aria-expanded="false" id="mobile-menu-button">
+                        <span class="sr-only">Open main menu</span>
+                        <svg class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Desktop menu -->
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#" class="px-3 py-2 rounded-md text-sm font-medium text-indigo-600">Home</a>
+                        <a href="#features" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600">Features</a>
+                        <a href="#demo" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600">Demo</a>
+                        <a href="#contact" class="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600">Contact</a>
+                    </div>
+                </div>
+
+                <!-- CTA Button -->
+                <div class="hidden md:block">
+                    <a href="#demo" class="ml-4 px-4 py-2 rounded-md text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 transition duration-150 ease-in-out">Try Demo</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile menu -->
+        <div class="md:hidden hidden" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-indigo-600">Home</a>
+                <a href="#features" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-indigo-600">Features</a>
+                <a href="#demo" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-indigo-600">Demo</a>
+                <a href="#contact" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-indigo-600">Contact</a>
+                <a href="#demo" class="block px-3 py-2 rounded-md text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700 transition duration-150 ease-in-out">Try Demo</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative bg-white overflow-hidden">
+        <div class="max-w-7xl mx-auto">
+            <div class="relative z-10 pb-8 bg-white sm:pb-16 md:pb-20 lg:max-w-2xl lg:w-full lg:pb-28 xl:pb-32">
+                <div class="pt-10 sm:pt-16 lg:pt-8 lg:pb-14 lg:overflow-hidden">
+                    <div class="mt-10 mx-auto max-w-7xl px-4 sm:mt-12 sm:px-6 md:mt-16 lg:mt-20 lg:px-8 xl:mt-28">
+                        <div class="sm:text-center lg:text-left">
+                            <h2 class="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
+                                <span class="block">AI-Powered</span>
+                                <span class="block gradient-text">Interview Coach</span>
+                            </h2>
+                            <p class="mt-3 text-base text-gray-500 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
+                                Practice your interview skills with our smart AI copilot that provides real-time feedback and voice interaction.
+                            </p>
+                            <div class="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
+                                <div class="rounded-md shadow">
+                                    <a href="#demo" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 md:py-4 md:text-lg md:px-10">
+                                        Try Demo
+                                    </a>
+                                </div>
+                                <div class="mt-3 sm:mt-0 sm:ml-3">
+                                    <a href="#features" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 md:py-4 md:text-lg md:px-10">
+                                        Learn More
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2">
+            <img src="./assets/profile1.jpg" class="h-65 w-full object-cover" alt="Interview Image">
+
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-12 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="lg:text-center">
+                <h2 class="text-base text-indigo-600 font-semibold tracking-wide uppercase">Features</h2>
+                <p class="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                    A better way to prepare for interviews
+                </p>
+                <p class="mt-4 max-w-2xl text-xl text-gray-500 lg:mx-auto">
+                    Our smart copilot provides everything you need to ace your next interview.
+                </p>
+            </div>
+
+            <div class="mt-10">
+                <div class="space-y-10 md:space-y-0 md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-10">
+                    <!-- Feature 1 -->
+                    <div class="card-hover bg-white p-6 rounded-lg shadow-sm">
+                        <div class="flex items-center justify-center h-12 w-12 rounded-md bg-indigo-500 text-white">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                            </svg>
+                        </div>
+                        <div class="mt-5">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900">Two-Way Voice Interaction</h3>
+                            <p class="mt-2 text-base text-gray-500">
+                                Speak naturally and receive audible responses from our AI interviewer, just like a real conversation.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Feature 2 -->
+                    <div class="card-hover bg-white p-6 rounded-lg shadow-sm">
+                        <div class="flex items-center justify-center h-12 w-12 rounded-md bg-indigo-500 text-white">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                        </div>
+                        <div class="mt-5">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900">Resume Analysis</h3>
+                            <p class="mt-2 text-base text-gray-500">
+                                Upload your resume and get tailored interview questions specific to your background and experience.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Feature 3 -->
+                    <div class="card-hover bg-white p-6 rounded-lg shadow-sm">
+                        <div class="flex items-center justify-center h-12 w-12 rounded-md bg-indigo-500 text-white">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            </svg>
+                        </div>
+                        <div class="mt-5">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900">Performance Analytics</h3>
+                            <p class="mt-2 text-base text-gray-500">
+                                Detailed scoring on your clarity, structure and relevance with actionable improvement suggestions.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Feature 4 -->
+                    <div class="card-hover bg-white p-6 rounded-lg shadow-sm">
+                        <div class="flex items-center justify-center h-12 w-12 rounded-md bg-indigo-500 text-white">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <div class="mt-5">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900">Industry-Specific Practice</h3>
+                            <p class="mt-2 text-base text-gray-500">
+                                Customized question banks for tech, finance, healthcare and more based on real interview patterns.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Section -->
+    <section id="demo" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">
+                    Interactive Interview Demo
+                </h2>
+                <p class="mt-4 text-xl text-gray-600">
+                    Experience the AI-powered two-way conversation
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Resume Upload Card -->
+                <div class="bg-gray-50 p-8 rounded-xl shadow-sm h-full">
+                    <h3 class="text-xl font-semibold text-gray-900 mb-4">Upload Your Resume (Optional)</h3>
+                    <p class="text-gray-600 mb-4">Get personalized questions based on your background</p>
+
+                    <form id="resumeForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Upload PDF or DOC</label>
+                            <input type="file" id="resumeUpload" accept=".pdf,.doc,.docx" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                        </div>
+                        <button type="button" id="analyzeResumeBtn" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">
+                            Analyze Resume
+                        </button>
+                    </form>
+
+                    <div id="resumeAnalysisResults" class="mt-6 hidden">
+                        <h4 class="text-sm font-medium text-gray-900 mb-2">Resume Highlights</h4>
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <ul id="skillsList" class="text-sm text-blue-600 list-disc list-inside"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interview Demo Card -->
+                <div class="bg-gray-50 rounded-xl shadow-sm">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold text-gray-900 mb-4">Practice Interview</h3>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <select id="interviewType" class="flex-1 min-w-[200px] rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                <option value="software engineer">Software Engineering</option>
+                                <option value="data scientist">Data Science</option>
+                                <option value="product manager">Product Management</option>
+                                <option value="general">General Interview</option>
+                            </select>
+                            <button id="startInterviewBtn" class="px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 whitespace-nowrap">
+                                Start Session
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Interview Container -->
+                    <div id="interviewContainer" class="hidden border-t border-gray-200">
+                        <div id="chatContainer" class="h-64 overflow-y-auto p-4 space-y-4 bg-white"></div>
+
+                        <!-- Input Area -->
+                        <div id="inputContainer" class="p-4 bg-gray-50 border-t border-gray-200">
+                            <div class="flex items-center">
+                                <button id="recordBtn" class="mr-2 p-3 rounded-full bg-indigo-100 text-indigo-700 hover:bg-indigo-200">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                                    </svg>
+                                </button>
+                                <div id="waveform" class="hidden flex-1">
+                                    <div class="wave-bar"></div>
+                                    <div class="wave-bar"></div>
+                                    <div class="wave-bar"></div>
+                                    <div class="wave-bar"></div>
+                                    <div class="wave-bar"></div>
+                                </div>
+                                <input type="text" id="userInput" class="flex-1 rounded-l-lg border-gray-300 p-3 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Type or speak your answer..." disabled>
+                                <button id="submitBtn" class="px-4 py-3 border border-transparent text-sm font-medium rounded-r-lg text-white bg-indigo-600 hover:bg-indigo-700">
+                                    Send
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Feedback Panel -->
+                        <div id="feedbackContainer" class="hidden p-4 bg-white border-t border-gray-200">
+                            <h3 class="text-lg font-medium text-gray-900 mb-3">Your Performance Feedback</h3>
+                            <div class="grid grid-cols-3 gap-4 mb-4">
+                                <div class="bg-gray-50 p-3 rounded-lg">
+                                    <p class="text-sm text-gray-500">Clarity</p>
+                                    <p id="clarityScore" class="text-xl font-semibold text-indigo-600">-</p>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg">
+                                    <p class="text-sm text-gray-500">Relevance</p>
+                                    <p id="relevanceScore" class="text-xl font-semibold text-indigo-600">-</p>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg">
+                                    <p class="text-sm text-gray-500">Structure</p>
+                                    <p id="structureScore" class="text-xl font-semibold text-indigo-600">-</p>
+                                </div>
+                            </div>
+                            <div class="bg-indigo-50 p-4 rounded-lg">
+                                <h4 class="text-sm font-medium text-indigo-800 mb-2">Suggestions for Improvement</h4>
+                                <ul id="suggestionsList" class="text-sm text-indigo-600 list-disc list-inside space-y-1"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">
+                    What Our Users Say
+                </h2>
+                <p class="mt-4 text-xl text-gray-600">
+                    Professionals who aced their interviews with Smart Copilot
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Testimonial 1 -->
+                <div class="bg-white p-8 rounded-xl shadow-sm">
+                    <div class="flex items-center mb-4">
+                        <img src="./assets/terminal1.jpg" alt="Portrait of Sarah Johnson smiling, a female software engineer in business casual attire" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-semibold text-gray-900">Sarah Johnson</h4>
+                            <p class="text-gray-600">Software Engineer at TechCo</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700">
+                        "The voice interaction made practice feel so natural. I went into my Google interview confident and landed the job!"
+                    </p>
+                    <div class="mt-4 flex text-yellow-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.54 1.06l1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/></svg>
+                    </div>
+                </div>
+
+                <!-- Testimonial 2 -->
+                <div class="bg-white p-8 rounded-xl shadow-sm">
+                    <div class="flex items-center mb-4">
+                        <img src="./assets/terminal2.jpg" alt="Portrait of David Kim, an Asian male data scientist with glasses looking professional" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-semibold text-gray-900">David Kim</h4>
+                            <p class="text-gray-600">Data Scientist at DataCorp</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700">
+                        "The resume analysis helped me highlight the right skills. My interviewers said my answers were perfectly tailored."
+                    </p>
+                    <div class="mt-4 flex text-yellow-400">
+                    </div>
+                </div>
+
+                <!-- Testimonial 3 -->
+                <div class="bg-white p-8 rounded-xl shadow-sm">
+                    <div class="flex items-center mb-4">
+                        <img src="./assets/terminal3.jpg" alt="Portrait of Maria Gonzalez, a hispanic woman in professional attire smiling confidently" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-semibold text-gray-900">Maria Gonzalez</h4>
+                            <p class="text-gray-600">Product Manager at InnovateX</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700">
+                        "The behavioral feedback helped me structure my answers better. I got offers from all 3 companies I interviewed with!"
+                    </p>
+                    <div class="mt-4 flex text-yellow-400">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">
+                    Get Started Today
+                </h2>
+                <p class="mt-4 text-xl text-gray-600">
+                    Join professionals who are acing their interviews with AI
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-gray-50 p-8 rounded-xl shadow-sm">
+                    <form id="contactForm">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                                <input type="text" class="w-full px-4 py-3 rounded-lg border-gray-300 focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                                <input type="email" class="w-full px-4 py-3 rounded-lg border-gray-300 focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Message</label>
+                                <textarea rows="4" class="w-full px-4 py-3 rounded-lg border-gray-300 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition duration-200">
+                                Get Free Trial
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="flex flex-col justify-center">
+                    <div class="space-y-4">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">Contact Information</h3>
+                            <p class="text-gray-600">
+                                <svg class="h-5 w-5 inline-block mr-2 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                </svg> abc123@gmail.com
+                            </p> Ph No. 7429584503
+
+                            </p>
+                        </div>
+
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">Looking for enterprise solutions?</h3>
+                            <p class="text-gray-600">
+                                We offer special plans for universities and companies preparing candidates at scale.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between">
+                <div class="mb-8 md:mb-0">
+                    <h3 class="text-lg font-semibold">Smart Copilot Interview</h3>
+                    <p class="text-gray-400 text-sm mt-2">
+                        The AI interview preparation assistant helping you land dream jobs since 2026.
+                    </p>
+                    <p> Created by Sumit gill, Jatin Bhatia, Ujjwal Verma </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-8 md:grid-cols-3">
+                <div>
+                    <h3 class="text-sm font-semibold uppercase tracking-wider">Product</h3>
+                    <ul class="mt-4 space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white text-sm">Features</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white text-sm">Pricing</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white text-sm">Demo</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-semibold uppercase tracking-wider">Resources</h3>
+                    <ul class="mt-4 space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white text-sm">Blog</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white text-sm">Interview Tips</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white text-sm">Help Center</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-semibold uppercase tracking-wider">Company</h3>
+                    <ul class="mt-4 space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white text-sm">About</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white text-sm">Careers</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white text-sm">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="border-t border-gray-700 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
+            <p class="text-gray-400 text-sm mb-4 md:mb-0">© 2026 Smart Copilot Interview. All rights reserved.</p>
+            <div class="flex space-x-6">
+                <!-- Social media links -->
+            </div>
+        </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Interview System Functionality
+        const resumeForm = document.getElementById('resumeForm');
+        const analyzeResumeBtn = document.getElementById('analyzeResumeBtn');
+        const resumeUpload = document.getElementById('resumeUpload');
+        const resumeResults = document.getElementById('resumeAnalysisResults');
+        const skillsList = document.getElementById('skillsList');
+
+        const interviewType = document.getElementById('interviewType');
+        const startInterviewBtn = document.getElementById('startInterviewBtn');
+        const interviewContainer = document.getElementById('interviewContainer');
+        const chatContainer = document.getElementById('chatContainer');
+        const userInput = document.getElementById('userInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const recordBtn = document.getElementById('recordBtn');
+        const waveform = document.getElementById('waveform');
+
+        const feedbackContainer = document.getElementById('feedbackContainer');
+        const clarityScore = document.getElementById('clarityScore');
+        const relevanceScore = document.getElementById('relevanceScore');
+        const structureScore = document.getElementById('structureScore');
+        const suggestionsList = document.getElementById('suggestionsList');
+
+        let interviewActive = false;
+        let currentQuestion = '';
+        let recognition;
+        let currentSessionId = null;
+
+        // =====================================================
+        // VOICE SYSTEM — FIXED INDIAN ACCENT
+        // =====================================================
+
+        // Step 1: Pre-load voices as soon as browser fires onvoiceschanged
+        // This ensures Indian voices (en-IN) are available before speak() is called
+        let cachedVoices = [];
+
+        function loadAndCacheVoices() {
+            cachedVoices = window.speechSynthesis.getVoices();
+            console.log("✅ Voices loaded:", cachedVoices.length);
+            console.log("Available voices:", cachedVoices.map(v => v.name + ' | ' + v.lang).join('\n'));
+        }
+
+        // Fire on voices changed (main trigger for Chrome/Edge)
+        window.speechSynthesis.onvoiceschanged = loadAndCacheVoices;
+
+        // Also try immediately in case voices already loaded (Firefox/Safari)
+        loadAndCacheVoices();
+
+        // Step 2: speak() — always tries Indian English first, with proper fallback chain
+        function speak(text) {
+            if (!('speechSynthesis' in window)) return;
+
+            // Cancel any ongoing speech
+            window.speechSynthesis.cancel();
+
+            // Always fetch fresh voices — fixes the "early call" bug
+            const voices = window.speechSynthesis.getVoices();
+            if (voices.length > 0) cachedVoices = voices;
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.volume = 1;
+            utterance.rate = 0.85;
+            utterance.pitch = 0.95;
+
+            // --- Voice Priority Chain ---
+            // 1. en-IN exact match (Chrome/Edge on Windows/Mac gives this)
+            const enIN = cachedVoices.find(v => v.lang === 'en-IN');
+
+            // 2. Named Indian voices (Microsoft Ravi, Heera, Kalpana, etc.)
+            const namedIndian = cachedVoices.find(v =>
+                v.name.toLowerCase().includes('ravi') ||
+                v.name.toLowerCase().includes('heera') ||
+                v.name.toLowerCase().includes('kalpana') ||
+                v.name.toLowerCase().includes('hemant') ||
+                v.name.toLowerCase().includes('india')
+            );
+
+            // 3. hi-IN Hindi voice (at least desi accent)
+            const hiIN = cachedVoices.find(v => v.lang === 'hi-IN');
+
+            // 4. en-GB as last resort (closer to Indian than en-US)
+            const enGB = cachedVoices.find(v => v.lang === 'en-GB');
+
+            if (enIN) {
+                utterance.voice = enIN;
+                utterance.lang = 'en-IN';
+                console.log("🎙️ Using voice:", enIN.name);
+            } else if (namedIndian) {
+                utterance.voice = namedIndian;
+                utterance.lang = namedIndian.lang;
+                console.log("🎙️ Using named Indian voice:", namedIndian.name);
+            } else if (hiIN) {
+                utterance.voice = hiIN;
+                utterance.lang = 'hi-IN';
+                console.log("🎙️ Using hi-IN voice:", hiIN.name);
+            } else if (enGB) {
+                utterance.voice = enGB;
+                utterance.lang = 'en-GB';
+                console.log("🎙️ Using en-GB fallback:", enGB.name);
+            } else {
+                // Final fallback — force en-IN lang hint even without a specific voice
+                utterance.lang = 'en-IN';
+                utterance.rate = 0.82;
+                console.log("🎙️ No Indian voice found — using browser default with en-IN hint");
+            }
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // =====================================================
+        // RESUME ANALYZER
+        // =====================================================
+        const SKILL_KEYWORDS = [
+            'python', 'java', 'javascript', 'c++', 'c#', 'c', 'r', 'swift', 'kotlin', 'php', 'ruby', 'typescript', 'scala', 'go',
+            'html', 'css', 'react', 'angular', 'vue', 'node.js', 'django', 'flask', 'bootstrap', 'tailwind',
+            'sql', 'mysql', 'postgresql', 'mongodb', 'pandas', 'numpy', 'matplotlib', 'seaborn', 'scikit-learn',
+            'tensorflow', 'keras', 'pytorch', 'machine learning', 'deep learning', 'data analysis', 'data science',
+            'power bi', 'tableau', 'excel', 'statistics', 'nlp',
+            'git', 'github', 'docker', 'aws', 'azure', 'linux', 'vs code', 'jupyter', 'postman', 'figma',
+            'oop', 'rest api', 'agile', 'scrum', 'sdlc', 'dbms', 'os', 'networking', 'cybersecurity',
+            'leadership', 'teamwork', 'communication', 'problem solving', 'project management', 'time management'
+        ];
+
+        function extractTextFromFile(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.readAsText(file);
+            });
+        }
+
+        function detectSkills(text) {
+            const lower = text.toLowerCase();
+            return SKILL_KEYWORDS.filter(skill => lower.includes(skill.toLowerCase()))
+                .map(s => s.charAt(0).toUpperCase() + s.slice(1));
+        }
+
+        function getRecommendations(skills) {
+            const tips = [];
+            if (!skills.some(s => ['Python', 'Java', 'JavaScript', 'C++', 'C'].includes(s)))
+                tips.push('💡 Add a primary programming language (Python, Java, etc.)');
+            if (!skills.some(s => ['Git', 'Github'].includes(s)))
+                tips.push('💡 Mention Git/GitHub for version control');
+            if (!skills.some(s => s.toLowerCase().includes('sql') || s.toLowerCase().includes('mongo')))
+                tips.push('💡 Add database skills (SQL, MongoDB, etc.)');
+            if (skills.length < 5)
+                tips.push('💡 Add more technical skills to strengthen your resume');
+            if (tips.length === 0)
+                tips.push('✅ Great resume! Skills look strong and well-rounded.');
+            return tips;
+        }
+
+        analyzeResumeBtn.addEventListener('click', async() => {
+            if (!resumeUpload.files.length) {
+                alert('Please select a resume file first');
+                return;
+            }
+
+            analyzeResumeBtn.disabled = true;
+            analyzeResumeBtn.textContent = '🔍 Analyzing...';
+
+            try {
+                const file = resumeUpload.files[0];
+                const text = await extractTextFromFile(file);
+                const foundSkills = detectSkills(text);
+                const recommendations = getRecommendations(foundSkills);
+
+                if (foundSkills.length > 0) {
+                    skillsList.innerHTML = foundSkills.map(skill =>
+                        `<li class="flex items-center gap-1">✅ ${skill}</li>`
+                    ).join('');
+                } else {
+                    skillsList.innerHTML = '<li>⚠️ No recognizable skills found. Try a plain text resume.</li>';
+                }
+
+                const existingRec = document.getElementById('resumeRecommendations');
+                if (existingRec) existingRec.remove();
+
+                const recDiv = document.createElement('div');
+                recDiv.id = 'resumeRecommendations';
+                recDiv.className = 'mt-4 bg-yellow-50 p-4 rounded-lg';
+                recDiv.innerHTML = '<h4 class="text-sm font-medium text-yellow-800 mb-2">📋 Recommendations</h4>' +
+                    '<ul class="text-sm text-yellow-700 space-y-1">' +
+                    recommendations.map(r => `<li>${r}</li>`).join('') +
+                    '</ul>';
+                resumeResults.after(recDiv);
+
+                resumeResults.classList.remove('hidden');
+
+                const speakText = foundSkills.length > 0 ?
+                    `Aapke resume mein ${foundSkills.length} skills mili hain. Jaise ki ${foundSkills.slice(0,3).join(', ')} aur aur bhi. Bahut achha hai!` :
+                    'Resume mein koi recognizable skills nahi mili. Plain text format mein try karein.';
+                speak(speakText);
+
+            } catch (err) {
+                skillsList.innerHTML = '<li>❌ Error reading file. Please try a .txt or plain resume.</li>';
+                resumeResults.classList.remove('hidden');
+            }
+
+            analyzeResumeBtn.disabled = false;
+            analyzeResumeBtn.textContent = 'Analyze Resume';
+        });
+
+        // =====================================================
+        // INTERVIEW MANAGEMENT
+        // =====================================================
+        startInterviewBtn.addEventListener('click', () => {
+            if (interviewActive) {
+                endInterview();
+                return;
+            }
+            const selectedType = interviewType.value;
+            startInterview(selectedType);
+        });
+
+        const QUESTION_BANK = {
+            'software engineer': [
+                "Apna introduction dijiye aur batao aapne BCA mein kya padha?",
+                "SDLC kya hota hai? Koi ek phase explain karo.",
+                "OOP kya hai? Class aur Object mein kya fark hai?",
+                "HTML aur CSS ka kya kaam hota hai? Thoda explain karo.",
+                "Database kya hota hai? Aapne MySQL use kiya hai kya?",
+                "Loop kya hota hai? For loop aur while loop mein kya difference hai?",
+                "Function kya hota hai programming mein? Ek example do.",
+                "Aapne BCA mein kaunsa project banaya? Describe karo.",
+                "Git kya hota hai aur kyun use karte hain?",
+                "Software testing kya hoti hai? Koi ek type batao."
+            ],
+            'data scientist': [
+                "Data Science kya hoti hai? Simple words mein batao.",
+                "Excel ya Python — data ke liye kaunsa better hai aur kyun?",
+                "SQL mein SELECT query kaise likhte hain? Example do.",
+                "Data cleaning kya hoti hai? Kyun zaroori hai?",
+                "Chart aur Graph mein kya fark hai?",
+                "Aapne koi dataset analyze kiya hai? Batao kaise kiya.",
+                "Average, Median aur Mode kya hote hain?",
+                "Python mein Pandas library ka kya use hota hai?",
+                "Missing data ko handle kaise karte hain?",
+                "Data Visualization kyun important hai? Koi tool batao."
+            ],
+            'product manager': [
+                "Product Manager ka kya kaam hota hai? Apne words mein batao.",
+                "Waterfall aur Agile model mein kya difference hai?",
+                "Aap ek app use karte ho daily — usmein kya improve karoge?",
+                "User feedback lena kyun important hai?",
+                "Ek successful product ki kya qualities hoti hain?",
+                "Team mein kaam karna kaisa experience raha hai aapka?",
+                "Agar do features mein se ek choose karni ho, kaise decide karoge?",
+                "BCA mein kaunsa project kiya jisme teamwork tha?"
+            ],
+            'general': [
+                "Apne aap ke baare mein batao — background, BCA, aur interests.",
+                "Aapki sabse badi strength kya hai?",
+                "5 saal baad aap khud ko kahan dekhte ho?",
+                "Yeh job kyun chahiye aapko?",
+                "BCA mein sabse mushkil subject kaunsa tha aur usne kaise handle kiya?",
+                "Team mein kaam karna pasand hai ya akele? Kyun?",
+                "Aapki weakness kya hai? Honestly batao.",
+                "Koi aisa moment batao jab aapne kuch naya seekha.",
+                "Fresher hone ke baad bhi kyun hire karein aapko?",
+                "Aapke hobbies kya hain aur unse aapko kya seekhne ko mila?"
+            ]
+        };
+
+        async function startInterview(type) {
+            try {
+                const res = await fetch('/session/start', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        job_type: type
+                    })
+                });
+                const data = await res.json();
+                currentSessionId = data.session_id;
+                console.log("Session started — ID:", currentSessionId);
+            } catch (e) {
+                console.warn("DB session start failed", e);
+            }
+
+            const questions = QUESTION_BANK;
+            currentQuestion = questions[type][Math.floor(Math.random() * questions[type].length)];
+
+            addMessage('ai', currentQuestion);
+            speak(currentQuestion);
+
+            interviewActive = true;
+            startInterviewBtn.textContent = 'End Interview';
+            interviewContainer.classList.remove('hidden');
+            feedbackContainer.classList.add('hidden');
+            userInput.disabled = false;
+        }
+
+        let sessionAnswers = [];
+
+        async function endInterview() {
+            interviewActive = false;
+            startInterviewBtn.textContent = 'Start Session';
+
+            if (currentSessionId) {
+                try {
+                    await fetch('/session/end', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            session_id: currentSessionId,
+                            total_q: sessionAnswers.length
+                        })
+                    });
+                    console.log("Session ended — ID:", currentSessionId);
+                } catch (e) {
+                    console.warn("DB session end failed", e);
+                }
+            }
+
+            if (sessionAnswers.length > 0) {
+                showFinalFeedback();
+            } else {
+                interviewContainer.classList.add('hidden');
+            }
+
+            chatContainer.innerHTML = '';
+            userInput.value = '';
+            sessionAnswers = [];
+            currentSessionId = null;
+        }
+
+        const GOOD_KEYWORDS = [
+            'because', 'example', 'such as', 'like', 'means', 'refer', 'define', 'use', 'work', 'process',
+            'method', 'approach', 'difference', 'type', 'result', 'output', 'function', 'step', 'phase',
+            'kyunki', 'matlab', 'jaise', 'isliye', 'basically', 'generally', 'specifically'
+        ];
+
+        function judgeAnswer(answer) {
+            const words = answer.trim().split(/\s+/);
+            const len = words.length;
+            const lower = answer.toLowerCase();
+            const hasKeywords = GOOD_KEYWORDS.some(k => lower.includes(k));
+
+            if (len < 4) return 'too_short';
+            if (len < 10 && !hasKeywords) return 'weak';
+            if (len >= 10 && hasKeywords) return 'good';
+            return 'average';
+        }
+
+        function showFinalFeedback() {
+            if (sessionAnswers.length === 0) return;
+
+            const goodCount = sessionAnswers.filter(a => a.quality === 'good').length;
+            const avgCount = sessionAnswers.filter(a => a.quality === 'average').length;
+            const weakCount = sessionAnswers.filter(a => ['weak', 'too_short'].includes(a.quality)).length;
+            const total = sessionAnswers.length;
+
+            const scorable = sessionAnswers.filter(a => a.quality === 'good' || a.quality === 'average');
+
+            let avgClarity = '-',
+                avgRelevance = '-',
+                avgStructure = '-';
+            if (scorable.length > 0) {
+                avgClarity = Math.round(scorable.reduce((s, a) => s + a.scores.clarity, 0) / scorable.length) + '%';
+                avgRelevance = Math.round(scorable.reduce((s, a) => s + a.scores.relevance, 0) / scorable.length) + '%';
+                avgStructure = Math.round(scorable.reduce((s, a) => s + a.scores.structure, 0) / scorable.length) + '%';
+            }
+
+            const tips = [];
+            if (weakCount > 0) tips.push(`⚠️ ${weakCount} answer(s) bahut chote ya unclear the — aur detail dijiye.`);
+            if (avgCount > 0) tips.push(`📌 ${avgCount} answer(s) average the — examples aur keywords add karein.`);
+            if (goodCount > 0) tips.push(`✅ ${goodCount} answer(s) achhe the — yahi confidence rakhein!`);
+            if (weakCount >= total / 2) tips.push("💡 STAR method practice karein: Situation, Task, Action, Result.");
+            if (tips.length === 0) tips.push("Bahut achha interview diya! Keep it up.");
+
+            feedbackContainer.classList.remove('hidden');
+            clarityScore.textContent = avgClarity;
+            relevanceScore.textContent = avgRelevance;
+            structureScore.textContent = avgStructure;
+            suggestionsList.innerHTML = tips.map(s => `<li>${s}</li>`).join('');
+
+            const speakMsg = scorable.length > 0 ?
+                `Interview khatam! Aapke ${goodCount} answers achhe the aur ${weakCount} improve karne honge. Overall clarity ${avgClarity}.` :
+                `Interview khatam! Answers thode chote the. Agle baar zyada detail mein explain karein.`;
+            speak(speakMsg);
+        }
+
+        submitBtn.addEventListener('click', () => {
+            const answer = userInput.value.trim();
+            if (!answer) return;
+
+            addMessage('user', answer);
+            userInput.value = '';
+
+            const quality = judgeAnswer(answer);
+            const scores = quality === 'good' ? {
+                clarity: 72 + Math.floor(Math.random() * 23),
+                relevance: 70 + Math.floor(Math.random() * 25),
+                structure: 68 + Math.floor(Math.random() * 27)
+            } : quality === 'average' ? {
+                clarity: 50 + Math.floor(Math.random() * 20),
+                relevance: 48 + Math.floor(Math.random() * 22),
+                structure: 45 + Math.floor(Math.random() * 22)
+            } : {
+                clarity: 20 + Math.floor(Math.random() * 20),
+                relevance: 20 + Math.floor(Math.random() * 20),
+                structure: 15 + Math.floor(Math.random() * 20)
+            };
+
+            sessionAnswers.push({
+                question: currentQuestion,
+                answer,
+                quality,
+                scores
+            });
+
+            if (currentSessionId) {
+                fetch('/answer/save', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        session_id: currentSessionId,
+                        question: currentQuestion,
+                        answer: answer,
+                        quality: quality
+                    })
+                }).catch(e => console.warn("DB answer save failed", e));
+            }
+
+            addMessage('ai', '', true);
+
+            setTimeout(() => {
+                chatContainer.lastChild.remove();
+
+                let reply = '';
+                const selectedType = interviewType.value;
+                const pool = QUESTION_BANK[selectedType].filter(q => q !== currentQuestion);
+                const nextQ = pool[Math.floor(Math.random() * pool.length)];
+
+                if (quality === 'too_short') {
+                    const probes = [
+                        "Thoda aur detail mein bata sakte hain? Elaborate karein please.",
+                        "Can you explain that a bit more? Mujhe samajh nahi aaya.",
+                        "Interesting, but can you give an example?",
+                        "Aur kuch? Isko thoda aur explain karein."
+                    ];
+                    reply = probes[Math.floor(Math.random() * probes.length)];
+                } else if (quality === 'weak') {
+                    const weakReply = [
+                        "Hmm, that's a start. Chalo aage badhte hain.",
+                        "Okay, got something. Let's continue.",
+                        "Thoda aur practice karein is topic pe. Ab next question —"
+                    ];
+                    reply = weakReply[Math.floor(Math.random() * weakReply.length)] + ' ' + nextQ;
+                    currentQuestion = nextQ;
+                } else if (quality === 'average') {
+                    const avgReply = [
+                        "Theek hai. Aage chalte hain —",
+                        "Okay, samajh gaya. Next —",
+                        "Not bad. Ab yeh batao —"
+                    ];
+                    reply = avgReply[Math.floor(Math.random() * avgReply.length)] + ' ' + nextQ;
+                    currentQuestion = nextQ;
+                } else {
+                    const goodReply = [
+                        "Bahut achha! Chalo next pe —",
+                        "Great answer! Ab yeh question —",
+                        "Very good. Next one —",
+                        "Impressive! Ab batao —"
+                    ];
+                    reply = goodReply[Math.floor(Math.random() * goodReply.length)] + ' ' + nextQ;
+                    currentQuestion = nextQ;
+                }
+
+                addMessage('ai', reply);
+                speak(reply);
+            }, 1200);
+        });
+
+        // =====================================================
+        // VOICE RECOGNITION
+        // =====================================================
+        function setupVoiceRecognition() {
+            if ('webkitSpeechRecognition' in window) {
+                recognition = new webkitSpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-IN'; // Set to Indian English for recognition too
+
+                recognition.onstart = () => {
+                    recordBtn.classList.add('bg-indigo-600', 'text-white');
+                    waveform.classList.remove('hidden');
+                    userInput.placeholder = 'Listening...';
+                };
+
+                recognition.onend = () => {
+                    recordBtn.classList.remove('bg-indigo-600', 'text-white');
+                    waveform.classList.add('hidden');
+                    userInput.placeholder = 'Type or speak your answer...';
+                    if (!interviewActive) {
+                        userInput.disabled = true;
+                    }
+                };
+
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    userInput.value = transcript;
+                    if (interviewActive) {
+                        submitBtn.click();
+                    }
+                };
+
+                recordBtn.addEventListener('click', () => {
+                    if (!interviewActive) {
+                        alert('Please start an interview session first');
+                        return;
+                    }
+                    recognition.start();
+                });
+            } else {
+                recordBtn.style.display = 'none';
+                console.log('Speech recognition not supported');
+            }
+        }
+
+        // =====================================================
+        // HELPER FUNCTIONS
+        // =====================================================
+        function addMessage(sender, text, isTyping = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `interview-bubble ${sender === 'user' ? 'user-bubble' : 'ai-bubble'}`;
+
+            if (isTyping) {
+                messageDiv.innerHTML = `
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0 h-10 w-10 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold mr-3">AI</div>
+                        <div class="flex items-center">
+                            <div class="h-2 w-2 rounded-full bg-indigo-400 mr-1 pulse-animation"></div>
+                            <div class="h-2 w-2 rounded-full bg-indigo-400 mr-1 pulse-animation" style="animation-delay: 0.2s"></div>
+                            <div class="h-2 w-2 rounded-full bg-indigo-400 pulse-animation" style="animation-delay: 0.4s"></div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const senderInfo = sender === 'user' ?
+                    '<div class="flex-shrink-0 h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-700 font-bold mr-3">You</div>' :
+                    '<div class="flex-shrink-0 h-10 w-10 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold mr-3">AI</div>';
+                const senderName = sender === 'ai' ? '<p class="font-medium text-gray-900 mb-1">Smart Copilot</p>' : '';
+
+                messageDiv.innerHTML = `
+                    <div class="flex items-start">
+                        ${senderInfo}
+                        <div>
+                            ${senderName}
+                            <p class="text-gray-700">${text}</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function showFeedback(feedback) {
+            feedbackContainer.classList.remove('hidden');
+            clarityScore.textContent = feedback.clarity + '%';
+            relevanceScore.textContent = feedback.relevance + '%';
+            structureScore.textContent = feedback.structure + '%';
+            suggestionsList.innerHTML = feedback.suggestions.map(s => `<li>${s}</li>`).join('');
+        }
+
+        // Initialize
+        setupVoiceRecognition();
+
+        // Allow pressing Enter to submit
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                submitBtn.click();
+            }
+        });
+    </script>
+</body>
+
+</html>
